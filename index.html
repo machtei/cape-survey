@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAPE participant shortlist survey</title>
+<meta name="description" content="A one-page survey for choosing workshop participants. Respondents can also write in a new candidate with category tags. Each respondent rates candidates on a 1 to 5 slider for how mainstream an Americanist they are and ticks up to ten names; below, their list appears with notes on which balance goals it misses, such as gender, new versus returning, subfield and topic coverage, then they submit. Saved answers are pooled into a team results table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f8fb,#1f232b);--ink:light-dark(#252a33,#e4e7ee);--grey:light-dark(#6b7280,#a0a7b4);--line:light-dark(#e3e6ec,#323845);--soft:light-dark(#eef0fb,#2a2f3b);--red:light-dark(#4f5bd5,#9aa2f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-stretch:108%;font-weight:700;line-height:1.1;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.note{color:var(--grey);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-top:4px solid var(--red);padding:24px 0 16px}
+header h1{font-size:clamp(28px,5vw,36px)}
+header p{max-width:68ch;margin:10px 0 0;color:var(--grey)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.who select{font-size:16px;padding:8px 10px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px}
+</style>
+<header class="wrap">
+  <h1>Who should make the shortlist?</h1>
+  <p>Slide to rate how mainstream an Americanist each candidate is (3 or above counts as mainstream). Tick up to 10 people. Devin Caughey and Suzanne Mettler are already in. Your list and any goals it misses are at the bottom; click a note to see who fits it. When you're done, click Submit.</p>
+  <div class="who">
+    <label for="me"><b>I am</b></label>
+    <select id="me">
+      <option value="">Choose</option>
+      <option value="alex">Alex</option>
+      <option value="jacob">Jacob</option>
+      <option value="kathy">Kathy</option>
+      <option value="paul">Paul</option>
+    </select>
+    <span class="note" id="loadnote"></span>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;font-size:15px}
+.bar a{color:var(--red);text-decoration:none}
+.head{display:grid;grid-template-columns:36px minmax(0,1fr) 200px;gap:12px;font-size:12px;color:var(--grey);padding:10px 0 2px}
+.head .hs b{display:block;font-size:13px;color:var(--ink);font-weight:600}
+.head .hs>span{display:flex;justify-content:space-between;padding-right:2em}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) 200px;gap:4px 12px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--red);margin:12px 8px}
+.nm{padding:8px 0;cursor:pointer}
+.nm .i{color:var(--grey);font-size:14px}
+.tag{font-size:12px;margin-left:6px;white-space:nowrap;padding:1px 7px;border-radius:10px;background:light-dark(#e6e8ee,#363c4a);color:var(--ink)}
+.tag.o{background:light-dark(#dfe2fb,#3a4170);color:light-dark(#3b45b0,#c9cdfb);font-weight:600}
+.tag.wi{background:light-dark(#e3f1ea,#2e4a3d);color:light-dark(#2d6a4f,#bfe3cf)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 1.4em;gap:6px;align-items:center}
+.sl input{width:100%;height:36px;accent-color:var(--red)}
+.sl output{font-size:15px;text-align:center;color:var(--grey)}
+@media(max-width:640px){.head{display:none}.row{grid-template-columns:36px minmax(0,1fr)}.sl{grid-column:2;padding-bottom:6px}}
+</style>
+<div class="bar"><div class="wrap"><span id="count">0 / 10 selected</span><a href="#mylist">See my list ↓</a></div></div>
+<div class="wrap head" aria-hidden="true"><span>Pick</span><span>Candidate</span><span class="hs"><b>Mainstream Americanist?</b><span><span>1 not at all</span><span>5 squarely</span></span></span></div>
+<main class="wrap" id="list"></main>
+<style>
+#wi{margin-top:14px}
+#wibtn{color:var(--red);border-color:var(--red)}
+#wiform{margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#wiform .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#wiform input[type=text]{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cats button{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;background:var(--bg);cursor:pointer;font-size:15px}
+.cats button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--bg)}
+@media(max-width:560px){#wiform .f{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap" id="wi">
+  <button class="btn" id="wibtn" aria-expanded="false">+ Suggest someone not on the list</button>
+  <form id="wiform" hidden>
+    <div class="f"><label>Name<input type="text" id="winame" autocomplete="off"></label><label>Institution<input type="text" id="wiinst" autocomplete="off"></label></div>
+    <p class="note" style="margin:12px 0 0">Select every category that fits:</p>
+    <div class="cats" id="wicats"></div>
+    <div class="acts" style="margin-top:4px"><button class="btn go" type="submit">Add to the list</button><button class="btn" type="button" id="wicancel">Cancel</button><span class="note" id="winote"></span></div>
+  </form>
+</div>
+
+<style>
+#mylist{padding:28px 0;margin-top:20px;scroll-margin-top:50px}
+#mylist h2{font-size:24px;margin-bottom:8px}
+.li{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1.1fr) auto;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}
+.li.fx{color:var(--grey)}
+.li .k{color:var(--grey)}
+.li .m{font-size:13px;color:var(--grey);white-space:nowrap}
+.li .x{width:30px;height:30px;border:1.5px solid var(--red);background:var(--bg);color:var(--red);font-size:18px;line-height:1;cursor:pointer;border-radius:50%;font-weight:700}
+.li .x .n{font-size:14px}.li .x .xx{display:none;font-size:18px}
+.li .x:hover,.li .x:focus-visible{background:var(--red);color:var(--bg)}
+.li .x:hover .n,.li .x:focus-visible .n{display:none}.li .x:hover .xx,.li .x:focus-visible .xx{display:inline}
+.li .k{text-align:center}
+.li .fxn{width:30px;height:30px;line-height:27px;border:1.5px solid var(--line);border-radius:50%;font-size:14px}
+.li .tp{width:100%;font-size:15px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+@media(max-width:640px){.li{grid-template-columns:36px minmax(0,1fr) auto}.li .tp{grid-column:2/-1;order:9}}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 10px;border-radius:6px;opacity:0;transition:opacity .25s;white-space:nowrap}
+#tip.on{opacity:1}
+.warn{margin:18px 0 0;padding:0;list-style:none}
+.warn li{margin-bottom:4px}
+.warn button{width:100%;text-align:left;border:0;background:light-dark(#fdebd8,#4a3626);color:light-dark(#5c3410,#f6dcc2);border-left:3px solid light-dark(#e8892c,#f0a35a);padding:8px 12px;min-height:40px;cursor:pointer;border-radius:0 6px 6px 0;font-size:15px}
+.warn button::after{content:" ▸";color:var(--grey)}
+.warn button[aria-expanded=true]::after{content:" ▾"}
+.warn .who2{padding:6px 15px 10px;font-size:14px;color:var(--grey)}
+.warn .who2 b{color:var(--ink);font-weight:600}
+.good{margin-top:18px;padding:8px 12px;border-left:3px solid var(--ink);background:var(--soft);border-radius:0 6px 6px 0}
+.acts{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:16px;cursor:pointer;border-radius:6px}
+.btn.go{background:var(--red);border-color:var(--red);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#sendtext{width:100%;min-height:160px;font:14px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}
+</style>
+<section class="wrap" id="mylist">
+  <h2>My list</h2>
+  <div id="picked"></div>
+  <ul class="warn" id="warns"></ul>
+  <div id="good"></div>
+  <div class="acts"><button class="btn" id="edit">Edit list ↑</button><button class="btn go" id="save" disabled>Submit</button><span id="savenote" class="note"></span></div>
+  <div id="sendbox" hidden>
+    <p class="note" style="margin:16px 0 6px">Couldn't reach the survey sheet. Please copy your answers and email them to <b>i.machtei@yale.edu</b>. <button class="btn" id="copy" type="button">Copy answers</button></p>
+    <textarea id="sendtext" readonly aria-label="Your answers as text"></textarea>
+  </div>
+</section>
+
+<style>
+#s3{padding:24px 0 40px;border-top:1px solid var(--line)}
+#s3 table{width:100%;border-collapse:collapse;font-size:15px}
+#s3 th,#s3 td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+#s3 th{border-bottom:2px solid var(--ink);font-size:14px}
+#s3 td.num{font-weight:600}
+details summary{cursor:pointer;font-weight:600;font-size:17px;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<div id="tip" role="status">10 / 10 selected. Untick someone first.</div>
+
+
+<script>
+// PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES:
+const API=https://script.google.com/macros/s/AKfycbzo3pc7fUWW0LGX2PMFsRCJcWyzC36OWyoMzoRn5qzyXNGOxkWwt5KbNXMB-iDomWnd/exec;
+</script>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+// id, name, institution, W/M, N/R, subfields, behavioralist, topics, opportunity note, fixed
+const BASE=[
+["caughey","Devin Caughey","MIT","M","N","Am",1,"apd race local","",1],
+["mettler","Suzanne Mettler","Cornell","W","N","Am",0,"apd","",1],
+["bateman","Dave Bateman","Cornell","M","N","Am",0,"apd race","",0],
+["michener","Jamila Michener","Cornell","W","N","Am",0,"race local","",0],
+["you","Hye Young You","Princeton","W","N","Am",0,"local","",0],
+["carnes","Nick Carnes","Duke","M","N","Am",1,"","",0],
+["braun","Ben Braun","LSE (visiting IAS Princeton)","M","N","CPE IPE",0,"","In the US",0],
+["strolovitch","Dara Strolovitch","Yale","W","N","Am",0,"gender race","",0],
+["wolbrecht","Christina Wolbrecht","Notre Dame","W","N","Am",1,"gender apd","",0],
+["bonica","Adam Bonica","Stanford","M","N","Am",0,"","",0],
+["ziblatt","Daniel Ziblatt","Harvard","M","N","Am CPE",0,"","Seems excited",0],
+["moynihan","Don Moynihan","Michigan","M","N","Am",0,"","",0],
+["farrell","Henry Farrell","Johns Hopkins","M","N","IPE",0,"","",0],
+["newman","Abe Newman","Georgetown","M","R","IPE",0,"","",0],
+["carpenter","Daniel Carpenter","Harvard","M","N","Am",0,"apd","",0],
+["libgober","Brian Libgober","Northwestern","M","N","Am",0,"","",0],
+["peinert","Erik Peinert","Boston University","M","N","CPE IPE",0,"","",0],
+["soss","Joe Soss","Minnesota","M","N","Am",0,"race","",0],
+["thurston","Chloe Thurston","Northwestern","W","R","Am",0,"apd race gender","",0],
+["grumbach","Jake Grumbach","UC Berkeley","M","R","Am",0,"local race","We're at Berkeley",0],
+["miller","Lisa Miller","Rutgers","W","R","Am",0,"race local","",0],
+["cramer","Kathy Cramer","Wisconsin","W","R","Am",1,"local","",0],
+["gingrich","Jane Gingrich","Oxford","W","R","CPE",0,"","",0],
+["rodden","Jonathan Rodden","Stanford","M","N","CPE Am",0,"local","",0],
+["wiedemann","Andreas Wiedemann","Princeton","M","R","CPE",0,"","",0]
+].map(a=>({id:a[0],name:a[1],inst:a[2],w:a[3]==="W",ret:a[4]==="R",sub:a[5].split(" "),beh:!!a[6],t:a[7].split(" ").filter(Boolean),opp:a[8],fixed:!!a[9]}));
+const PEOPLE={alex:"Alex",jacob:"Jacob",kathy:"Kathy",paul:"Paul"};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let P=BASE,byId={},WI=[],LWI=[];const rebuild=()=>{P=BASE.concat(WI,LWI.filter(l=>!WI.some(w=>w.id===l.id)));byId=Object.fromEntries(P.map(p=>[p.id,p]))};rebuild();
+let S={me:"",ratings:{},picks:[],topics:{}};
+let db=null,saved={},touched=false;
+
+const INST=p=>p.id==="braun"?"LSE":p.inst;
+const rate=id=>S.ratings[id]||1;
+function drawList(){
+  $("list").innerHTML=P.filter(p=>!p.fixed).map(p=>{const r=rate(p.id);return `<div class="row">
+    <input type="checkbox" id="c-${p.id}" data-p="${p.id}" ${S.picks.includes(p.id)?"checked":""} aria-label="Select ${esc(p.name)}">
+    <label class="nm" for="c-${p.id}">${esc(p.name)} <span class="i">${esc(p.inst)}</span>${p.ret?'<span class="tag">Returning</span>':""}${p.opp?`<span class="tag o">${esc(p.opp)}</span>`:""}${p.wi?'<span class="tag wi">Write-in</span>':""}</label>
+    <div class="sl" title="Mainstream Americanist?"><input type="range" title="Mainstream Americanist?" min="1" max="5" step="1" value="${r}" data-r="${p.id}" aria-label="How mainstream an Americanist is ${esc(p.name)}, 1 to 5"><output id="o-${p.id}">${r}</output></div></div>`}).join("");
+}
+const main=p=>p.fixed||rate(p.id)>=3;
+const ipeCore=p=>p.sub.includes("IPE")&&p.id!=="braun";
+let open={},W=[];
+function drawMine(){
+  const L=P.filter(p=>p.fixed||S.picks.includes(p.id)),n=f=>L.filter(f).length;
+  $("count").textContent=`${S.picks.length} / 10 selected`;
+  $("picked").innerHTML=L.map((p,i)=>`<div class="li${p.fixed?" fx":""}">${p.fixed?`<span class="k fxn">${i+1}</span>`:`<button class="x" data-x="${p.id}" aria-label="Remove ${esc(p.name)}" title="Remove from list"><span class="n">${i+1}</span><span class="xx">×</span></button>`}<span>${esc(p.name)} <span class="note">${esc(p.inst)}${p.ret?" · returning":""}</span></span><input class="tp" type="text" data-tp="${p.id}" value="${esc(S.topics[p.id]||"")}" placeholder="Topic title (optional)" aria-label="Topic for ${esc(p.name)}"><span class="m">${p.fixed?"already in":main(p)?"mainstream ("+rate(p.id)+")":"rated "+rate(p.id)}</span></div>`).join("");
+  W=[];const w=(k,text,f)=>W.push({k,text,f});
+  const left=10-S.picks.length;
+  if(left>0)w("left",`Pick ${left} more to reach 12 (${S.picks.length}/10)`,null);
+  const ms=n(main);if(ms<L.length/2)w("ms",`Only ${ms} mainstream Americanists (rated 3+), fewer than half the list (${ms}/6)`,main);
+  const wo=n(p=>p.w);if(wo<6)w("w",`Only ${wo} women (${wo}/6)`,p=>p.w);
+  const nw=n(p=>!p.ret),rt=L.length-nw;
+  if(nw<6)w("nw",`Only ${nw} new people (${nw}/6)`,p=>!p.ret);
+  if(rt<6)w("rt",`Only ${rt} returning people (${rt}/6)`,p=>p.ret);
+    const cpe=n(p=>p.sub.includes("CPE"));if(cpe>3)w("cpe",`${cpe} comparativists (${cpe}/3)`,p=>p.sub.includes("CPE"));
+  const ic=n(ipeCore),br=S.picks.includes("braun");
+  if(ic>1)w("ipe2",`${ic} IPE people (${ic}/1)`,ipeCore);
+  else if(ic===0&&!br)w("ipe0","No IPE person (0/1)",p=>p.sub.includes("IPE"));
+  const apd=n(p=>p.t.includes("apd"));if(apd>3)w("apd",`${apd} APD people (${apd}/3)`,p=>p.t.includes("apd"));
+  const beh=n(p=>p.beh);
+  if(beh===0)w("beh0","No behavioralist (0/1)",p=>p.beh);else if(beh>3)w("beh",`${beh} behavioralists (${beh}/3)`,p=>p.beh);
+  const by={};L.forEach(p=>{const k=INST(p);by[k]=(by[k]||0)+1});
+  Object.entries(by).forEach(([k,v])=>{if(v>3&&k!=="UC Berkeley")w("i-"+k,`${v} people from ${k} (${v}/3)`,p=>INST(p)===k)});
+  ["Cornell","Northwestern"].forEach(k=>{if(!by[k])w("n-"+k,`No one from ${k} (0/1)`,p=>INST(p)===k)});
+  [["race","race and APE"],["gender","gender and APE"],["local","subnational / local APE"]].forEach(([t,l])=>{if(!n(p=>p.t.includes(t)))w(t,`No one on ${l} (0/1)`,p=>p.t.includes(t))});
+  [["grumbach","Jake Grumbach (we're at Berkeley)"],["braun","Ben Braun (in the US)"],["ziblatt","Daniel Ziblatt"]].forEach(([id,l])=>{if(!S.picks.includes(id))w("o-"+id,`Missed opportunity: ${l}`,p=>p.id===id)});
+  $("warns").innerHTML=W.map((x,i)=>{
+    if(!x.f)return `<li><button disabled style="cursor:default">${x.text}</button></li>`;
+    const inL=L.filter(x.f).map(p=>esc(p.name)),out=P.filter(p=>!p.fixed&&!S.picks.includes(p.id)&&x.f(p)).map(p=>esc(p.name)),o=!!open[x.k];
+    return `<li><button data-w="${esc(x.k)}" aria-expanded="${o}">${esc(x.text)}</button><div class="who2" ${o?"":"hidden"}><b>On your list:</b> ${inL.length?inL.join(", "):"no one"}<br><b>Could add:</b> ${out.length?out.join(", "):"no one left"}</div></li>`}).join("");
+  $("good").innerHTML=W.length?"":`<div class="good">Your list meets every goal. ${ms} of 12 are mainstream Americanists.</div>`;
+  $("save").disabled=!S.me||S.picks.length!==10;
+  $("save").title=!S.me?"Choose your name first":S.picks.length!==10?"Pick 10 first":"";
+}
+function all(){drawList();drawMine();$("me").value=S.me}
+
+document.addEventListener("input",e=>{
+  const s=e.target.closest("[data-r]");
+  if(s){S.ratings[s.dataset.r]=+s.value;$("o-"+s.dataset.r).textContent=s.value;touched=true;drawMine();return}
+  const tp=e.target.closest("[data-tp]");if(tp){S.topics[tp.dataset.tp]=tp.value.slice(0,200);touched=true}
+});
+document.addEventListener("click",e=>{const x=e.target.closest("[data-x]");
+  if(x){S.picks=S.picks.filter(id=>id!==x.dataset.x);const c=$("c-"+x.dataset.x);if(c)c.checked=false;touched=true;drawMine();return}
+  const b=e.target.closest("[data-w]");if(!b)return;
+  open[b.dataset.w]=!open[b.dataset.w];b.setAttribute("aria-expanded",open[b.dataset.w]);b.nextElementSibling.hidden=!open[b.dataset.w]});
+document.addEventListener("change",e=>{const i=e.target.closest("[data-p]");if(!i)return;
+  const id=i.dataset.p;touched=true;
+  if(i.checked){if(S.picks.length>=10){i.checked=false;const r=i.getBoundingClientRect(),t=$("tip");t.style.left=(r.right+8)+"px";t.style.top=(r.top)+"px";t.classList.add("on");clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove("on"),1800);return}S.picks.push(id)}
+  else S.picks=S.picks.filter(x=>x!==id);
+  drawMine()});
+const tip=$("tip");
+document.addEventListener("mousemove",e=>{const c=e.target.closest?.("input[data-p]");
+  if(c&&!c.checked&&S.picks.length>=10){tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=(e.clientY+16)+"px";tip.classList.add("on")}
+  else tip.classList.remove("on")});
+$("me").addEventListener("change",e=>{S.me=e.target.value;loadMine();drawMine()});
+$("edit").addEventListener("click",()=>$("list").scrollIntoView({behavior:"smooth"}));
+
+function loadMine(){return;
+  const d=saved[S.me];
+  if(d&&!touched){S.ratings={...(d.ratings||{})};S.picks=(d.picks||[]).filter(id=>!byId[id]?.fixed).slice(0,10);S.topics={...(d.topics||{})};all();
+    $("loadnote").textContent="Loaded your submitted answers. You can edit and submit again.";}
+  else $("loadnote").textContent=d?"You've already submitted. Submitting again replaces it.":"";
+}
+const EMAIL="i.machtei@yale.edu";
+function answerText(){
+  const L=P.filter(p=>p.fixed||S.picks.includes(p.id)),me=PEOPLE[S.me]||"";
+  const lines=[`Shortlist from ${me}`,""];
+  L.forEach((p,i)=>{const t=(S.topics[p.id]||"").trim();lines.push(`${i+1}. ${p.name} (${p.inst})${p.fixed?"":" - mainstream rating "+rate(p.id)}${t?" - topic: "+t:""}`)});
+  const mine=LWI.filter(p=>p.by===S.me||!p.by);
+  if(mine.length){lines.push("","Write-ins I added:");mine.forEach(p=>lines.push(`- ${p.name} (${p.inst}): ${(p.cats||[]).map(c=>CATS.find(x=>x[0]===c)?.[1]).filter(Boolean).join(", ")||"no categories"}`))}
+  lines.push("","Mainstream Americanist ratings (1-5):",P.filter(p=>!p.fixed).map(p=>`${p.name} ${rate(p.id)}`).join("; "));
+  if(W.length){lines.push("","Open warnings on my list:");W.forEach(x=>lines.push("- "+x.text))}
+  return lines.join("\n");
+}
+const post=d=>fetch(API,{method:"POST",body:JSON.stringify(d)}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||"failed");return j});
+$("save").addEventListener("click",async()=>{
+  if(!S.me||S.picks.length!==10)return;
+  const L=P.filter(p=>p.fixed||S.picks.includes(p.id));
+  $("save").disabled=true;$("savenote").textContent="Submitting…";$("sendbox").hidden=true;
+  try{await post({action:"response",who:PEOPLE[S.me],
+      picks:L.map(p=>`${p.name} (${p.inst})`),
+      topics:L.filter(p=>(S.topics[p.id]||"").trim()).map(p=>`${p.name}: ${S.topics[p.id].trim()}`),
+      ratings:P.filter(p=>!p.fixed).map(p=>`${p.name}: ${rate(p.id)}`),
+      warnings:W.map(x=>x.text)});
+    $("savenote").textContent="Submitted, thank you. You can edit your list and submit again; the latest one counts.";touched=false}
+  catch(err){$("savenote").textContent="";$("sendtext").value=answerText();$("sendbox").hidden=false}
+  drawMine()});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("sendtext").value);$("copy").textContent="Copied"}catch(e){$("sendtext").select();$("copy").textContent="Press Ctrl/Cmd+C"}setTimeout(()=>$("copy").textContent="Copy answers",2500)});
+
+function results(){
+  const rs=Object.entries(saved).filter(([k])=>PEOPLE[k]);
+  if(!rs.length){$("resnote").textContent="No answers submitted yet.";$("restable").innerHTML="";return}
+  $("resnote").textContent=`${rs.length} of 4 submitted: ${rs.map(([k])=>PEOPLE[k]).join(", ")}. Sorted by how many lists include each person.`;
+  const rows=P.map(p=>{const v=rs.map(([,d])=>typeof d.ratings?.[p.id]==="number"?d.ratings[p.id]:1);
+    const who=rs.filter(([,d])=>(d.picks||[]).includes(p.id)).map(([k])=>PEOPLE[k].split(" ")[0]);
+    const tps=rs.map(([,d])=>d.topics?.[p.id]).filter(x=>typeof x==="string"&&x.trim());
+    return {p,tps,avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,spread:v.length?Math.max(...v)-Math.min(...v):null,who}})
+    .sort((a,b)=>b.who.length-a.who.length||(b.avg??0)-(a.avg??0));
+  $("restable").innerHTML=`<thead><tr><th>Candidate</th><th>On lists</th><th>Picked by</th><th>Mainstream (avg)</th><th>Rating spread</th><th>Suggested topics</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td><b>${esc(r.p.name)}</b>${r.p.ret?' <span class="note">returning</span>':""}</td><td class="num">${r.who.length}/${rs.length}</td><td>${esc(r.who.join(", "))}</td><td class="num">${r.avg==null?"–":r.avg.toFixed(1)}</td><td>${r.spread==null?"–":r.spread>=2?`<b style="color:var(--red)">${r.spread}</b>`:r.spread}</td><td>${r.tps.map(esc).join("<br>")}</td></tr>`).join("")+"</tbody>";
+}
+
+const CATS=[["w","Woman"],["CPE","Comparativist"],["IPE","IPE"],["apd","APD"],["beh","Behavioralist"],["race","Race"],["gender","Gender"],["local","Local politics"]];
+$("wicats").innerHTML=CATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="false">${l}</button>`).join("");
+$("wicats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
+const wiToggle=o=>{$("wiform").hidden=!o;$("wibtn").setAttribute("aria-expanded",o);if(o)$("winame").focus()};
+$("wibtn").addEventListener("click",()=>wiToggle($("wiform").hidden));
+$("wicancel").addEventListener("click",()=>wiToggle(false));
+const toCand=(id,d)=>{const on=k=>(d.cats||[]).includes(k);const sub=[on("CPE")&&"CPE",on("IPE")&&"IPE"].filter(Boolean);
+  return {id,name:String(d.name||"").slice(0,80),inst:String(d.inst||"").slice(0,80)||"Institution not given",w:on("w"),ret:false,sub:sub.length?sub:["Am"],beh:on("beh"),t:["apd","race","gender","local"].filter(on),opp:"",fixed:false,wi:true}};
+$("wiform").addEventListener("submit",async e=>{e.preventDefault();
+  const name=$("winame").value.trim(),inst=$("wiinst").value.trim();
+  if(!name){$("winote").textContent="Add a name first.";return}
+  const cats=[...document.querySelectorAll("#wicats [aria-pressed=true]")].map(b=>b.dataset.c);
+  const id="wi-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  $("winote").textContent="Adding…";
+  try{await post({action:"candidate",id,name,inst,cats,by:PEOPLE[S.me]||""});if(!WI.some(p=>p.id===id)){WI.push(toCand(id,{name,inst,cats}));rebuild()}
+    if(S.picks.length<10)S.picks.push(id);touched=true;all();
+    $("winame").value="";$("wiinst").value="";document.querySelectorAll("#wicats button").forEach(b=>b.setAttribute("aria-pressed","false"));
+    $("winote").textContent="";wiToggle(false);$("count").textContent=`${S.picks.length} / 10 selected · added ${name}`}
+  catch(err){$("winote").textContent="Couldn't reach the survey sheet. Try again in a moment."}});
+
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({...S,lwi:LWI,v:2}));
+const start=d=>{if(d&&d.v===2&&d.picks){S={me:d.me||"",ratings:d.ratings||{},picks:d.picks||[],topics:d.topics||{}};LWI=Array.isArray(d.lwi)?d.lwi:[];rebuild();touched=true}all()};
+hot?.ready?hot.ready(start):start(hot?.data);
+
+const loadWI=()=>fetch(API).then(r=>r.json()).then(j=>{WI=(j.candidates||[]).map(c=>toCand(String(c.id),c)).filter(p=>p.name).sort((a,b)=>a.name.localeCompare(b.name));rebuild();
+  const f=document.activeElement;if(!(f&&f.closest&&f.closest("#mylist,#wiform")))all();else drawMine()}).catch(()=>{});
+loadWI();setInterval(loadWI,60000);
+}
+</script>
+</body>
+</html>
